@@ -293,7 +293,7 @@ tr:last-child td{border-bottom:0}
     </div>
   </section>
 
-  <p class="foot">GrowthPoint BD · Tongi, Gazipur · Times are recorded in Asia/Dhaka time, exactly as each person writes them. · <a href="https://docs.google.com/spreadsheets/d/1sT5sHGSAePE5uRSkXLs43mZdwbv0hRIBw26N3j9f6E4/edit" target="_blank" rel="noopener noreferrer" style="color:var(--green);font-weight:700">Open the Google Sheet</a> · Build 2026-11-30-21:30</p>
+  <p class="foot">GrowthPoint BD · Tongi, Gazipur · Times are recorded in Asia/Dhaka time, exactly as each person writes them. · <a href="https://docs.google.com/spreadsheets/d/1sT5sHGSAePE5uRSkXLs43mZdwbv0hRIBw26N3j9f6E4/edit" target="_blank" rel="noopener noreferrer" style="color:var(--green);font-weight:700">Open the Google Sheet</a> · Build 2026-11-30-21:55</p>
 </div>
 
 <!-- EDIT MODAL -->
@@ -558,7 +558,7 @@ function loadFromSheet(manual){
         if(sheetKeys[x.emp+"|"+x.date]) return true;
         return !x.synced;
       });
-      setSync("ok","Connected to Google Sheet","Loaded "+loaded+" record"+(loaded===1?"":"s")+" for "+ym+" · "+new Date().toLocaleTimeString("en-GB"));
+      setSync("ok","Connected to Google Sheet","Loaded "+loaded+" record"+(loaded===1?"":"s")+" for "+ym+" · "+new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",second:"2-digit"}));
       render();
       // Retry anything that never reached the Sheet.
       entries.forEach(function(x){ if(!x.synced) syncEntry(x,true); });
@@ -615,9 +615,13 @@ function showToast(msg, isErr){
 }
 
 /* ---------- Clock ---------- */
+function fmtClock12(t, sec){
+  var p=t.split(":"); var h=parseInt(p[0],10); var ap=h>=12?"PM":"AM"; h=h%12; if(h===0)h=12;
+  return h+":"+p[1]+":"+sec+" "+ap;
+}
 function tickClock(){
   var now=dhakaNow();
-  $("clock").textContent = now.time+":"+now.sec;
+  $("clock").textContent = fmtClock12(now.time, now.sec);
   $("cdate").textContent = fmtDateLong(now.date);
 }
 setInterval(tickClock,1000); tickClock();
@@ -684,12 +688,11 @@ function cardHTML(emp){
     }).join("") +'</ul>';
   }
 
-  var defaultTime = isToday? now.time : "";
   var actions="";
   if(!e){
     actions =
       '<div class="actionrow">'+
-        '<div class="timein"><span>Active time — write your own</span><input type="time" id="t-'+emp+'" value="'+defaultTime+'"></div>'+
+        '<div class="timein"><span>Active time (blank = now)</span><input type="time" id="t-'+emp+'" value=""></div>'+
         '<button class="nowbtn" type="button" data-now="'+emp+'">Now</button>'+
         '<div class="seg" role="group" aria-label="Work mode for '+esc(emp)+'">'+
           '<button type="button" data-mode="'+emp+'|Office" aria-pressed="'+(modes[emp]==="Office")+'">Office</button>'+
@@ -700,7 +703,7 @@ function cardHTML(emp){
   } else if(st==="active"){
     actions =
       '<div class="actionrow">'+
-        '<div class="timein"><span>Time — write your own</span><input type="time" id="t-'+emp+'" value="'+defaultTime+'"></div>'+
+        '<div class="timein"><span>Time (blank = now)</span><input type="time" id="t-'+emp+'" value=""></div>'+
         '<button class="nowbtn" type="button" data-now="'+emp+'">Now</button>'+
         '<button class="btn brk" type="button" data-act="breakstart" data-emp="'+emp+'">☕ Break Start</button>'+
         '<button class="btn outb" type="button" data-act="checkout" data-emp="'+emp+'">Check Out</button>'+
@@ -708,7 +711,7 @@ function cardHTML(emp){
   } else if(st==="break"){
     actions =
       '<div class="actionrow">'+
-        '<div class="timein"><span>Back-active time — write your own</span><input type="time" id="t-'+emp+'" value="'+defaultTime+'"></div>'+
+        '<div class="timein"><span>Back-active time (blank = now)</span><input type="time" id="t-'+emp+'" value=""></div>'+
         '<button class="nowbtn" type="button" data-now="'+emp+'">Now</button>'+
         '<button class="btn go" type="button" data-act="breakend" data-emp="'+emp+'">↩ Back to Active</button>'+
         '<button class="btn outb" type="button" data-act="checkout" data-emp="'+emp+'">Check Out</button>'+
@@ -753,6 +756,7 @@ boardEl.addEventListener("click",function(ev){
   var emp=btn.getAttribute("data-emp"), act=btn.getAttribute("data-act");
   if(act==="edit"){ openEdit(entryFor(emp,viewDate)); return; }
   var inp=$("t-"+emp); var t=inp?inp.value:"";
+  if(!t) t=dhakaNow().time; // blank = right now (the old auto-filled time froze at page-render time, so taps recorded stale times)
   cardError(emp,null);
   var verr=validateTime(viewDate,t);
   if(verr){ cardError(emp,verr); return; }
