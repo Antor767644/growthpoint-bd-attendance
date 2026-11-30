@@ -293,7 +293,7 @@ tr:last-child td{border-bottom:0}
     </div>
   </section>
 
-  <p class="foot">GrowthPoint BD · Tongi, Gazipur · Times are recorded in Asia/Dhaka time, exactly as each person writes them. · <a href="https://docs.google.com/spreadsheets/d/1sT5sHGSAePE5uRSkXLs43mZdwbv0hRIBw26N3j9f6E4/edit" target="_blank" rel="noopener noreferrer" style="color:var(--green);font-weight:700">Open the Google Sheet</a></p>
+  <p class="foot">GrowthPoint BD · Tongi, Gazipur · Times are recorded in Asia/Dhaka time, exactly as each person writes them. · <a href="https://docs.google.com/spreadsheets/d/1sT5sHGSAePE5uRSkXLs43mZdwbv0hRIBw26N3j9f6E4/edit" target="_blank" rel="noopener noreferrer" style="color:var(--green);font-weight:700">Open the Google Sheet</a> · Build 2026-11-30-21:30</p>
 </div>
 
 <!-- EDIT MODAL -->
@@ -340,7 +340,7 @@ var uid = 1;
    Because there is exactly one IN cell per person per day in the Sheet, and
    the board only offers Check In when no entry exists, one person can only
    check in once per day. */
-var LS_KEY = "gpb-attendance-v1";
+var LS_KEY = "gpb-attendance-v2"; // v2: v1 entries had no sync flag, so a cleared Sheet entry could ghost back from local storage; v2 starts clean from the Sheet
 function saveLocal(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(entries)); }catch(_){}
 }
