@@ -332,6 +332,31 @@ var EMPLOYEES = ["Shohela","Antor","Reaz","Mohsin","Anik","Omit"];
 var SHEET_URL = "https://script.google.com/macros/s/AKfycbxAhCxuhg4KvpF7IVjorvR5LLHo081_JDmzuyy5ia3tm-wu3uHmo3rmwQ_-txsvP3tVCA/exec";
 var entries = []; // {id, emp, date, checkIn, checkOut, mode, note, breaks:[{id,start,end}]}
 var uid = 1;
+/* ---------- Local persistence (refresh-safe) ----------
+   Entries live in the Sheet, but the Sheet round-trip takes a moment and can
+   fail offline. Keep a local copy so a page refresh never wipes the board:
+   on start we restore the local copy first, then the Sheet merge updates it.
+   The Sheet stays the source of truth; localStorage is only a safety net.
+   Because there is exactly one IN cell per person per day in the Sheet, and
+   the board only offers Check In when no entry exists, one person can only
+   check in once per day. */
+var LS_KEY = "gpb-attendance-v1";
+function saveLocal(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(entries)); }catch(_){}
+}
+function loadLocal(){
+  try{
+    var raw = localStorage.getItem(LS_KEY); if(!raw) return;
+    var arr = JSON.parse(raw); if(!Array.isArray(arr)) return;
+    arr.forEach(function(e){
+      if(!e || EMPLOYEES.indexOf(e.emp)<0 || !e.date || !e.checkIn) return;
+      if(entryFor(e.emp, e.date)) return;
+      e.id = uid++; if(!Array.isArray(e.breaks)) e.breaks=[];
+      e.breaks.forEach(function(b){ b.id = uid++; });
+      entries.push(e);
+    });
+  }catch(_){}
+}
 var modes = {}; EMPLOYEES.forEach(function(e){ modes[e]="Office"; });
 
 var $ = function(id){ return document.getElementById(id); };
@@ -981,9 +1006,11 @@ function render(){
   if(viewDate!==today){ viewDate=today; }
   updateDateBanner();
   renderBoardOnly(); renderLog(); renderSummary();
+  saveLocal();
 }
+loadLocal(); // restore this device's entries instantly so refresh never wipes the board
 render();
-loadFromSheet(false);
+loadFromSheet(false); // then merge the Sheet (source of truth) over it
 })();
 </script>
 </body>
