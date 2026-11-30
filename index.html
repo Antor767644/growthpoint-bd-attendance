@@ -198,7 +198,7 @@ tr:last-child td{border-bottom:0}
     <div>
       <div class="kicker">GrowthPoint BD · Attendance</div>
       <h1>Who's active, who's out</h1>
-      <div class="sub">Each person writes their own active time, break start and back-active time. Net hours are worked out automatically.</div>
+      <div class="sub">Tap once to check in, break or check out — times are recorded automatically. Net hours are worked out automatically.</div>
     </div>
     <div class="clockbox" aria-live="off">
       <div class="tz">Dhaka time · Live</div>
@@ -294,7 +294,7 @@ tr:last-child td{border-bottom:0}
     </div>
   </section>
 
-  <p class="foot">GrowthPoint BD · Tongi, Gazipur · Times are recorded in Asia/Dhaka time, exactly as each person writes them. · <a href="https://docs.google.com/spreadsheets/d/1sT5sHGSAePE5uRSkXLs43mZdwbv0hRIBw26N3j9f6E4/edit" target="_blank" rel="noopener noreferrer" style="color:var(--green);font-weight:700">Open the Google Sheet</a> · Build 2026-11-30-22:00</p>
+  <p class="foot">GrowthPoint BD · Tongi, Gazipur · Times are recorded in Asia/Dhaka time, exactly as each person writes them. · <a href="https://docs.google.com/spreadsheets/d/1sT5sHGSAePE5uRSkXLs43mZdwbv0hRIBw26N3j9f6E4/edit" target="_blank" rel="noopener noreferrer" style="color:var(--green);font-weight:700">Open the Google Sheet</a> · Build 2026-11-30-22:10</p>
 </div>
 
 <!-- EDIT MODAL -->
@@ -495,7 +495,11 @@ function wideRowToEntries(row){
       var bs=String(brk).trim();
       var m=bs.match(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})/);
       if(m){ e.breaks.push({id:uid++, start:normTime(m[1]), end:normTime(m[2])}); }
-      else { e.breakDur=bs; } // duration only, e.g. "1:30"
+      else {
+        var m2=bs.match(/^(\d{1,2}:\d{2})\s*[-–]\s*$/);
+        if(m2){ e.breaks.push({id:uid++, start:normTime(m2[1]), end:null}); } // open break: end not written yet — NOT a duration
+        else { e.breakDur=bs; } // duration only, e.g. "1:30"
+      }
     }
     out.push(e);
   });
@@ -545,8 +549,11 @@ function loadFromSheet(manual){
           var existing=entryFor(e.emp, e.date);
           if(existing){
             existing.checkIn=e.checkIn; existing.checkOut=e.checkOut;
-            if(e.breaks.length) existing.breaks=e.breaks;
-            if(e.breakDur) existing.breakDur=e.breakDur;
+            if(e.breaks.length || e.breakDur){
+              // Sheet has break info — it wins wholesale; never stack breakDur on top of breaks
+              existing.breaks=e.breaks;
+              if(e.breakDur) existing.breakDur=e.breakDur; else delete existing.breakDur;
+            }
             existing.synced=true;
           } else { entries.push(e); }
           loaded++;
@@ -587,7 +594,7 @@ function breakMinutes(e, nowMin){
     var en = b.end ? toMin(b.end) : (e.checkOut ? toMin(e.checkOut) : nowMin);
     if(en!=null && en>=s) total += en-s;
   });
-  if(e.breakDur){ var p=String(e.breakDur).split(":"); var v=parseInt(p[0],10)*60+parseInt(p[1]||"0",10); if(!isNaN(v)) total+=v; }
+  if(e.breakDur){ var bd=String(e.breakDur); if(bd.indexOf("-")===-1 && bd.indexOf("–")===-1){ var p=bd.split(":"); var v=parseInt(p[0],10)*60+parseInt(p[1]||"0",10); if(!isNaN(v)) total+=v; } }
   return total;
 }
 function statusOf(e, isToday, nowMin){
