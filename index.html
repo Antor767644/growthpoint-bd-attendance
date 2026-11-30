@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>GrowthPoint BD Attendance Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f4f5; --surface:#ffffff; --surface2:#fafafa; --ink:#17171a; --muted:#5c5c66; --faint:#8a8a94;
+  --line:#e4e4e7; --red:#c8102e; --red-dark:#a50d26; --red-soft:#fdeef0;
+  --green:#0f7a3d; --green-soft:#e6f4ec; --amber:#9a6200; --amber-soft:#fdf3e0;
+  --blue:#175cd3; --blue-soft:#eaf1fe; --gray-soft:#eeeeF0;
+  --shadow:0 1px 2px rgba(16,16,20,.05),0 8px 24px -12px rgba(16,16,20,.12);
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#101013; --surface:#1a1a1f; --surface2:#212127; --ink:#f2f2f4; --muted:#b6b6bf; --faint:#8b8b96;
+    --line:#2e2e36; --red:#ff4d67; --red-dark:#ff7285; --red-soft:#33161d;
+    --green:#4cc27e; --green-soft:#123324; --amber:#f0b44a; --amber-soft:#382a10;
+    --blue:#7aa8ff; --blue-soft:#16294d; --gray-soft:#26262d;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+h1,h2,h3{font-family:"Archivo",system-ui,sans-serif;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+button,[role="button"],select,input:not([type="checkbox"]),textarea{min-height:44px}
+button{cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 56px}
+
+/* ---------- Top strip ---------- */
+.topbar{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.topbar .kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.topbar h1{font-size:clamp(26px,4.5vw,38px);font-weight:800;letter-spacing:-.01em;margin-top:4px}
+.topbar .sub{color:var(--muted);margin-top:4px;font-size:14px}
+.clockbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;box-shadow:var(--shadow);text-align:right;min-width:210px}
+.clockbox .clock{font-family:"JetBrains Mono",monospace;font-size:26px;font-weight:600;letter-spacing:.02em}
+.clockbox .cdate{color:var(--muted);font-size:13px;margin-top:2px}
+.clockbox .tz{font-size:11px;color:var(--faint);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+
+/* ---------- Controls ---------- */
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow);margin-bottom:16px}
+.controls label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.controls input[type="date"],.controls input[type="time"]{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface2);font-family:"JetBrains Mono",monospace;font-size:14px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 16px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red-dark)}
+a.btn.sheetlink{background:var(--green-soft);border-color:var(--green);color:var(--green);text-decoration:none}
+a.btn.sheetlink:hover{filter:brightness(.97)}
+.btn.ghost{background:transparent}
+.btn.small{min-height:38px;padding:6px 12px;font-size:13px}
+.btn.danger{color:var(--red);border-color:var(--line)}
+.controls .spacer{flex:1}
+.sheetbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--green-soft);border:1px solid var(--green);border-radius:var(--radius);padding:12px 14px;margin-bottom:16px}
+.sheetbar .st{font-weight:700;font-size:14px;color:var(--ink)}
+.sheetbar .sd{font-size:13px;color:var(--muted);margin-top:1px}
+.sheetbar a{background:var(--green);color:#fff;border-color:var(--green);text-decoration:none;white-space:nowrap}
+.datebanner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.datebanner .db-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.datebanner .db-date{font-family:"Archivo",sans-serif;font-size:clamp(20px,3.5vw,27px);font-weight:800;line-height:1.15;margin-top:2px}
+.datebanner .db-sub{font-size:13px;opacity:.8;margin-top:2px}
+.syncbox{text-align:right;font-size:12.5px;min-width:180px}
+.syncbox .sync-line{display:flex;align-items:center;gap:7px;justify-content:flex-end;font-weight:700}
+.syncdot{width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+.syncdot.ok{background:var(--green)}
+.syncdot.err{background:var(--red)}
+.syncbox .sync-sub{opacity:.8;margin-top:3px;font-weight:500}
+.datebadge{display:inline-flex;align-items:center;gap:6px;background:var(--red-soft);color:var(--red);font-weight:800;font-size:12.5px;padding:5px 11px;border-radius:999px;margin-bottom:12px}
+.datebadge .db-d{font-family:"JetBrains Mono",monospace;font-weight:600}
+.logdate{font-family:"JetBrains Mono",monospace;font-weight:700;white-space:nowrap}
+@media(max-width:640px){.syncbox{text-align:left}.syncbox .sync-line{justify-content:flex-start}}
+
+/* ---------- Stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:20px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 12px;box-shadow:var(--shadow)}
+.stat .n{font-family:"Archivo",sans-serif;font-size:28px;font-weight:800;line-height:1}
+.stat .l{font-size:12px;font-weight:600;color:var(--muted);margin-top:6px}
+.stat .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+@media(max-width:820px){.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:420px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- Tabs ---------- */
+.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:5px;margin-bottom:18px;width:fit-content;max-width:100%;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;border-radius:8px;padding:9px 18px;font-weight:700;font-size:14px;color:var(--muted);min-height:40px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+@media (prefers-color-scheme: dark){.tabs button[aria-selected="true"]{background:var(--surface2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}}
+
+/* ---------- Employee cards ---------- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.card-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-family:"Archivo",sans-serif;font-weight:800;font-size:17px;flex:none}
+.card-head .name{font-family:"Archivo",sans-serif;font-weight:700;font-size:18px}
+.card-head .role{color:var(--muted);font-size:12.5px}
+.pill{margin-left:auto;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;white-space:nowrap}
+.pill.active{background:var(--green-soft);color:var(--green)}
+.pill.break{background:var(--amber-soft);color:var(--amber)}
+.pill.out{background:var(--gray-soft);color:var(--muted)}
+.pill.absent{background:var(--red-soft);color:var(--red)}
+.pill.late{background:var(--amber-soft);color:var(--amber)}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tcell{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.tcell .tl{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--faint)}
+.tcell .tv{font-family:"JetBrains Mono",monospace;font-weight:600;font-size:15px;margin-top:2px}
+.breaklist{margin:0 0 12px;padding:0;list-style:none}
+.breaklist li{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:7px 10px;background:var(--amber-soft);border-radius:8px;margin-bottom:6px;color:var(--ink)}
+.breaklist li .mono{font-family:"JetBrains Mono",monospace;font-size:12.5px}
+.actionrow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.actionrow .timein{display:flex;flex-direction:column;gap:3px;flex:1 1 128px}
+.actionrow .timein span{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--faint)}
+.actionrow input[type="time"]{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface2);font-family:"JetBrains Mono",monospace;font-size:15px;width:100%}
+.nowbtn{border:1px dashed var(--line);background:transparent;border-radius:10px;font-size:12.5px;font-weight:700;color:var(--muted);padding:6px 10px;min-height:44px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--surface2);padding:8px 13px;font-weight:600;font-size:13px;color:var(--muted);min-height:44px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+@media (prefers-color-scheme: dark){.seg button[aria-pressed="true"]{background:var(--red);color:#fff}}
+.btn.go{background:var(--green);border-color:var(--green);color:#fff;flex:1 1 auto}
+.btn.brk{background:var(--amber-soft);border-color:var(--line);color:var(--amber);flex:1 1 auto}
+.btn.outb{background:var(--ink);border-color:var(--ink);color:var(--bg);flex:1 1 auto}
+@media (prefers-color-scheme: dark){.btn.outb{background:var(--surface2);color:var(--ink)}}
+.note-line{font-size:13px;color:var(--muted);margin-top:10px}
+.card .err{display:none;background:var(--red-soft);color:var(--red);font-size:13px;font-weight:600;border-radius:8px;padding:8px 11px;margin-top:10px}
+.card .err.show{display:block}
+
+/* ---------- Panels / tables ---------- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.panel h2{font-size:19px;font-weight:800;margin-bottom:4px}
+.panel .hint{color:var(--muted);font-size:13.5px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding:9px 8px;border-bottom:2px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.mono,th.mono{font-family:"JetBrains Mono",monospace;font-size:12.5px}
+tr:last-child td{border-bottom:0}
+.tag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--gray-soft);color:var(--muted);white-space:nowrap}
+.tag.on{background:var(--green-soft);color:var(--green)}
+.tag.lt{background:var(--amber-soft);color:var(--amber)}
+.tag.ob{background:var(--blue-soft);color:var(--blue)}
+.rowbtns{display:flex;gap:6px}
+.iconbtn{border:1px solid var(--line);background:var(--surface);border-radius:8px;min-width:38px;min-height:38px;padding:5px 10px;font-size:12.5px;font-weight:700}
+.empty{border:1.5px dashed var(--line);border-radius:var(--radius);padding:28px 18px;text-align:center;color:var(--muted)}
+.empty strong{color:var(--ink);display:block;font-size:16px;margin-bottom:4px}
+@media(max-width:760px){
+  table,thead,tbody,tr,td{display:block}
+  thead{display:none}
+  tr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--surface2)}
+  td{border:0;padding:4px 0;display:flex;justify-content:space-between;gap:14px;text-align:right}
+  td::before{content:attr(data-l);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);text-align:left;padding-top:2px}
+  td:first-child{font-weight:700}
+}
+
+/* ---------- Form ---------- */
+.formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:760px){.formgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.formgrid{grid-template-columns:1fr}}
+.formgrid label{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+.formgrid input,.formgrid select,.formgrid textarea{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--surface2);font-size:14.5px;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:500}
+.formgrid input[type="time"],.formgrid input[type="date"]{font-family:"JetBrains Mono",monospace}
+.hidden{display:none !important}
+
+/* ---------- Modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(10,10,14,.55);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.overlay.open{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 18px 26px}
+@media(min-width:700px){.overlay{align-items:center;padding:20px}.sheet{border-radius:18px}}
+.sheet h2{font-size:20px;margin-bottom:14px}
+.breakedit{display:flex;gap:8px;align-items:end;flex-wrap:wrap;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.breakedit label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:flex;flex-direction:column;gap:4px;flex:1 1 110px}
+.breakedit input{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--surface);font-family:"JetBrains Mono",monospace;font-size:14px;width:100%}
+
+/* ---------- Toast ---------- */
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--red);color:#fff}
+.foot{color:var(--faint);font-size:12.5px;text-align:center;margin-top:26px}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div>
+      <div class="kicker">GrowthPoint BD · Attendance</div>
+      <h1>Who's active, who's out</h1>
+      <div class="sub">Each person writes their own active time, break start and back-active time. Net hours are worked out automatically.</div>
+    </div>
+    <div class="clockbox" aria-live="off">
+      <div class="tz">Dhaka time · Live</div>
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="cdate" id="cdate">—</div>
+    </div>
+  </div>
+
+  <div class="datebanner" aria-label="Attendance date">
+    <div>
+      <div class="db-label">Attendance date — today</div>
+      <div class="db-date" id="bannerDate">—</div>
+      <div class="db-sub">Every record below is for this date. Times you save go straight to the Google Sheet.</div>
+    </div>
+    <div class="syncbox">
+      <div class="sync-line"><span class="syncdot" id="syncDot" aria-hidden="true"></span><span id="syncText">Connecting to Google Sheet…</span></div>
+      <div class="sync-sub" id="syncSub">Loading this month from the Sheet</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <label>Late after
+      <input type="time" id="lateAfter" value="10:00">
+    </label>
+    <div class="spacer"></div>
+    <button class="btn" id="refreshBtn" type="button">↻ Refresh from Sheet</button>
+    <button class="btn" id="manualBtn" type="button">+ Manual entry</button>
+    <a class="btn sheetlink" href="https://docs.google.com/spreadsheets/d/1sT5sHGSAePE5uRSkXLs43mZdwbv0hRIBw26N3j9f6E4/edit" target="_blank" rel="noopener noreferrer">Open Google Sheet ↗</a>
+    <button class="btn primary" id="csvBtn" type="button">Export CSV</button>
+  </div>
+
+  <div class="sheetbar">
+    <div>
+      <div class="st">Google Sheet — Attendance Records</div>
+      <div class="sd">Connected: Active, Break and Out times saved here are sent automatically to the shared Google Sheet, in the right month tab and date row.</div>
+    </div>
+    <a class="btn" href="https://docs.google.com/spreadsheets/d/1sT5sHGSAePE5uRSkXLs43mZdwbv0hRIBw26N3j9f6E4/edit" target="_blank" rel="noopener noreferrer">View Google Sheet ↗</a>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="tabs" role="tablist" aria-label="Attendance views">
+    <button role="tab" aria-selected="true" data-tab="board" type="button">Today Board</button>
+    <button role="tab" aria-selected="false" data-tab="log" type="button">Sheet / Log</button>
+    <button role="tab" aria-selected="false" data-tab="summary" type="button">Summary</button>
+  </div>
+
+  <!-- BOARD -->
+  <section id="tab-board">
+    <div class="grid" id="board"></div>
+  </section>
+
+  <!-- LOG -->
+  <section id="tab-log" class="hidden">
+    <div class="panel hidden" id="manualPanel">
+      <h2>Manual entry</h2>
+      <div class="hint">For a missed entry. Break is optional — add break times in Edit after saving, or leave blank.</div>
+      <form id="manualForm">
+        <div class="formgrid">
+          <label>Employee
+            <select id="mEmp" required></select>
+          </label>
+          <label>Date <input type="date" id="mDate" required></label>
+          <label>Mode
+            <select id="mMode"><option>Office</option><option>Remote</option></select>
+          </label>
+          <label>Active (check-in) time <input type="time" id="mIn" required></label>
+          <label>Break start <input type="time" id="mBrkS"></label>
+          <label>Back active (break end) <input type="time" id="mBrkE"></label>
+          <label>Out (check-out) time <input type="time" id="mOut"></label>
+          <label>Note <input type="text" id="mNote" placeholder="Optional"></label>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn primary" type="submit">Save entry</button>
+          <button class="btn ghost" type="button" id="manualCancel">Cancel</button>
+        </div>
+        <div class="err" id="mErr" style="display:none;background:var(--red-soft);color:var(--red);font-size:13px;font-weight:600;border-radius:8px;padding:8px 11px;margin-top:10px"></div>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>Attendance log</h2>
+      <div class="hint" id="logHint"></div>
+      <div id="logWrap"></div>
+    </div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section id="tab-summary" class="hidden">
+    <div class="panel">
+      <h2 id="sumTitle">Monthly summary</h2>
+      <div class="hint">Totals for the month of the viewing date. Net = total time − break time.</div>
+      <div id="sumWrap"></div>
+    </div>
+  </section>
+
+  <p class="foot">GrowthPoint BD · Tongi, Gazipur · Times are recorded in Asia/Dhaka time, exactly as each person writes them. · <a href="https://docs.google.com/spreadsheets/d/1sT5sHGSAePE5uRSkXLs43mZdwbv0hRIBw26N3j9f6E4/edit" target="_blank" rel="noopener noreferrer" style="color:var(--green);font-weight:700">Open the Google Sheet</a></p>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="sheet">
+    <h2 id="editTitle">Edit entry</h2>
+    <form id="editForm">
+      <div class="formgrid">
+        <label>Mode
+          <select id="eMode"><option>Office</option><option>Remote</option></select>
+        </label>
+        <label>Active (check-in) <input type="time" id="eIn" required></label>
+        <label>Out (check-out) <input type="time" id="eOut"></label>
+        <label>Note <input type="text" id="eNote" placeholder="Optional"></label>
+      </div>
+      <h3 style="margin:18px 0 8px;font-size:15px">Breaks</h3>
+      <div id="eBreaks"></div>
+      <button class="btn small" type="button" id="eAddBreak">+ Add break</button>
+      <div class="err" id="eErr" style="display:none;background:var(--red-soft);color:var(--red);font-size:13px;font-weight:600;border-radius:8px;padding:8px 11px;margin-top:12px"></div>
+      <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">
+        <button class="btn primary" type="submit">Save changes</button>
+        <button class="btn ghost" type="button" id="editCancel">Cancel</button>
+        <span style="flex:1"></span>
+        <button class="btn danger" type="button" id="editDelete">Delete entry</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var EMPLOYEES = ["Shohela","Antor","Reaz","Mohsin","Anik","Omit"];
+var SHEET_URL = "https://script.google.com/macros/s/AKfycbxAhCxuhg4KvpF7IVjorvR5LLHo081_JDmzuyy5ia3tm-wu3uHmo3rmwQ_-txsvP3tVCA/exec";
+var entries = []; // {id, emp, date, checkIn, checkOut, mode, note, breaks:[{id,start,end}]}
+var uid = 1;
+var modes = {}; EMPLOYEES.forEach(function(e){ modes[e]="Office"; });
+
+var $ = function(id){ return document.getElementById(id); };
+var boardEl=$("board"), statsEl=$("stats"), toastEl=$("toast");
+
+/* ---------- Dhaka time helpers ---------- */
+function dhakaNow(){
+  var parts = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Dhaka",hour12:false,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}).formatToParts(new Date());
+  var o={}; parts.forEach(function(p){ o[p.type]=p.value; });
+  if(o.hour==="24") o.hour="00";
+  return { date:o.year+"-"+o.month+"-"+o.day, time:o.hour+":"+o.minute, hm:o.hour+":"+o.minute, sec:o.second };
+}
+function toMin(t){ if(!t) return null; var p=t.split(":"); return parseInt(p[0],10)*60+parseInt(p[1],10); }
+function fmt12(t){ if(!t) return "—"; var p=t.split(":"); var h=parseInt(p[0],10), m=p[1]; var ap=h>=12?"PM":"AM"; h=h%12; if(h===0)h=12; return h+":"+m+" "+ap; }
+function fmtDur(mins){ if(mins==null||isNaN(mins)) return "—"; mins=Math.max(0,Math.round(mins)); var h=Math.floor(mins/60), m=mins%60; if(h===0) return m+"m"; return h+"h "+(m?m+"m":"0m"); }
+function fmtDateLong(dstr){
+  var d=new Date(dstr+"T12:00:00");
+  return new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(d);
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+var viewDate = dhakaNow().date;
+function updateDateBanner(){
+  var el=$("bannerDate"); if(el) el.textContent = fmtDateLong(viewDate);
+}
+$("lateAfter").addEventListener("change",render);
+
+/* ---------- Google Sheet sync (Apps Script Web App) ---------- */
+function setSync(state, main, sub){
+  var dot=$("syncDot"), txt=$("syncText"), s=$("syncSub");
+  if(dot) dot.className="syncdot"+(state==="ok"?" ok":state==="err"?" err":"");
+  if(txt && main) txt.textContent=main;
+  if(s && sub!=null) s.textContent=sub;
+}
+function breakTimeStr(e){
+  var total=0, has=false;
+  e.breaks.forEach(function(b){
+    if(b.start && b.end){ total += toMin(b.end)-toMin(b.start); has=true; }
+  });
+  if(!has) return "";
+  var h=Math.floor(total/60), m=total%60;
+  return h+":"+(m<10?"0":"")+m;
+}
+function sheetPayload(e){
+  var firstStart="", lastEnd="";
+  e.breaks.forEach(function(b){ if(b.start && !firstStart) firstStart=b.start; if(b.end) lastEnd=b.end; });
+  return {
+    date: e.date,
+    employee: e.emp,
+    checkIn: e.checkIn||"",
+    checkOut: e.checkOut||"",
+    breakTime: breakTimeStr(e),
+    breakStart: firstStart,
+    breakEnd: lastEnd
+  };
+}
+function syncEntry(e, quiet){
+  if(!e) return;
+  var payload = sheetPayload(e);
+  setSync("busy","Saving to Google Sheet…","Sending "+e.emp+" · "+e.date);
+  fetch(SHEET_URL, {
+    method:"POST",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body: JSON.stringify(payload)
+  }).then(function(r){
+    return r.text().then(function(t){
+      var ok = r.ok;
+      try{ var j=JSON.parse(t); if(j && (j.ok===false || j.success===false || j.error)) ok=false; }catch(_){}
+      if(ok){ setSync("ok","Connected to Google Sheet","Saved "+e.emp+" · "+fmtDateLong(e.date)); if(!quiet) showToast("Saved to Google Sheet — "+e.emp); }
+      else { setSync("err","Sheet save failed","Kept on this device — tap Refresh to retry sync"); if(!quiet) showToast("Could not save to Sheet — kept on this device", true); }
+    });
+  }).catch(function(){
+    // Apps Script sometimes blocks CORS reads even when the write lands; retry opaque so the data still goes.
+    fetch(SHEET_URL, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload)})
+      .then(function(){ setSync("ok","Sent to Google Sheet","Sent "+e.emp+" · "+fmtDateLong(e.date)); })
+      .catch(function(){ setSync("err","Sheet sync failed — no connection","Entry kept on this device only"); if(!quiet) showToast("No connection — entry kept on this device only", true); });
+  });
+}
+function normTime(v){
+  if(v==null || v==="") return "";
+  var s=String(v).trim();
+  var m=s.match(/(\d{1,2}):(\d{2})/);
+  if(m) return (m[1].length===1?"0":"")+m[1]+":"+m[2];
+  var d=new Date(s);
+  if(!isNaN(d.getTime())){
+    var hh=d.getHours(), mm=d.getMinutes();
+    return (hh<10?"0":"")+hh+":"+(mm<10?"0":"")+mm;
+  }
+  return "";
+}
+function normDate(v){
+  if(v==null || v==="") return "";
+  var s=String(v).trim();
+  var m=s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m) return m[1]+"-"+(m[2].length===1?"0":"")+m[2]+"-"+(m[3].length===1?"0":"")+m[3];
+  var d=new Date(s);
+  if(!isNaN(d.getTime())){
+    var mm=d.getMonth()+1, dd=d.getDate();
+    return d.getFullYear()+"-"+(mm<10?"0":"")+mm+"-"+(dd<10?"0":"")+dd;
+  }
+  return "";
+}
+function rowToEntry(row){
+  if(!row || typeof row!=="object") return null;
+  var emp = row.employee||row.Employee||row.name||row.Name||"";
+  // Support wide sheet rows: {date, Shohela:{in,out,break}...} or flat per-employee columns
+  var date = normDate(row.date||row.Date||"");
+  if(!date || !emp) return null;
+  if(EMPLOYEES.indexOf(emp)<0) return null;
+  var ci = normTime(row.checkIn||row.checkin||row.in||row.IN||row.active||"");
+  if(!ci) return null;
+  var co = normTime(row.checkOut||row.checkout||row.out||row.OUT||"")||null;
+  var bs = normTime(row.breakStart||row.breakstart||"");
+  var be = normTime(row.breakEnd||row.breakend||row.backActive||"");
+  var e={id:uid++, emp:emp, date:date, checkIn:ci, checkOut:co, mode:row.mode||"Office", note:row.note||"", breaks:[]};
+  if(bs) e.breaks.push({id:uid++, start:bs, end:be||null});
+  else if(row.breakTime && be) e.breaks.push({id:uid++, start:"", end:be});
+  return e;
+}
+function extractRows(data){
+  if(!data) return [];
+  if(Array.isArray(data)) return data;
+  var keys=["rows","data","records","entries","attendance"];
+  for(var i=0;i<keys.length;i++){ if(Array.isArray(data[keys[i]])) return data[keys[i]]; }
+  // Wide format: { "2026-11-30": { Shohela: {...}, ... } } or { month, days: {...} }
+  var out=[];
+  function walk(obj, dateHint){
+    if(!obj || typeof obj!=="object") return;
+    Object.keys(obj).forEach(function(k){
+      var v=obj[k];
+      if(EMPLOYEES.indexOf(k)>=0 && v && typeof v==="object"){
+        var r={date:dateHint||obj.date||"", employee:k, checkIn:v.in||v.IN||v.checkIn||"", checkOut:v.out||v.OUT||v.checkOut||"", breakStart:v.breakStart||"", breakEnd:v.breakEnd||"", breakTime:v.break||v.Break||v.breakTime||""};
+        out.push(r);
+      } else if(v && typeof v==="object"){
+        walk(v, normDate(k)||dateHint);
+      }
+    });
+  }
+  walk(data,"");
+  return out;
+}
+function loadFromSheet(manual){
+  setSync("busy","Loading from Google Sheet…","Fetching this month ("+viewDate.slice(0,7)+")");
+  var url = SHEET_URL + (SHEET_URL.indexOf("?")>=0?"&":"?") + "month=" + encodeURIComponent(viewDate.slice(0,7));
+  return fetch(url, {method:"GET"})
+    .then(function(r){ return r.text(); })
+    .then(function(t){
+      var data=null;
+      try{ data=JSON.parse(t); }catch(_){ data=null; }
+      if(data==null) throw new Error("bad response");
+      var rows=extractRows(data);
+      var loaded=0;
+      rows.forEach(function(row){
+        var e=rowToEntry(row); if(!e) return;
+        var existing=entryFor(e.emp, e.date);
+        if(existing){
+          existing.checkIn=e.checkIn; existing.checkOut=e.checkOut;
+          if(e.breaks.length) existing.breaks=e.breaks;
+        } else { entries.push(e); }
+        loaded++;
+      });
+      setSync("ok","Connected to Google Sheet","Loaded "+loaded+" record"+(loaded===1?"":"s")+" for "+viewDate.slice(0,7)+" · "+new Date().toLocaleTimeString("en-GB"));
+      render();
+      if(manual) showToast(loaded? ("Loaded "+loaded+" records from the Sheet") : "Sheet has no records for this month yet");
+      return loaded;
+    })
+    .catch(function(){
+      setSync("err","Could not load from Sheet","Showing this device's entries — check connection and Refresh");
+      if(manual) showToast("Could not load from the Sheet", true);
+    });
+}
+$("refreshBtn").addEventListener("click",function(){ loadFromSheet(true); });
+
+function lateThreshold(){ return toMin($("lateAfter").value||"10:00"); }
+
+/* ---------- Entry logic ---------- */
+function entryFor(emp,date){ for(var i=0;i<entries.length;i++){ if(entries[i].emp===emp && entries[i].date===date) return entries[i]; } return null; }
+function openBreak(e){ if(!e) return null; for(var i=0;i<e.breaks.length;i++){ if(e.breaks[i].start && !e.breaks[i].end) return e.breaks[i]; } return null; }
+function breakMinutes(e, nowMin){
+  var total=0;
+  e.breaks.forEach(function(b){
+    var s=toMin(b.start); if(s==null) return;
+    var en = b.end ? toMin(b.end) : (e.checkOut ? toMin(e.checkOut) : nowMin);
+    if(en!=null && en>=s) total += en-s;
+  });
+  return total;
+}
+function statusOf(e, isToday, nowMin){
+  if(!e) return "absent";
+  if(e.checkOut) return "out";
+  if(openBreak(e)) return "break";
+  return "active";
+}
+function isLate(e){ return e && toMin(e.checkIn) > lateThreshold(); }
+function grossMinutes(e, nowMin){
+  if(!e) return null;
+  var end = e.checkOut ? toMin(e.checkOut) : nowMin;
+  if(end==null) return null;
+  return end - toMin(e.checkIn);
+}
+function validateTime(dateStr, timeStr){
+  if(!timeStr) return "Write a time first.";
+  var now = dhakaNow();
+  if(dateStr===now.date && toMin(timeStr) > toMin(now.time)) return "That time hasn't happened yet in Dhaka. Write the real time.";
+  if(dateStr > now.date) return "That date is in the future.";
+  return null;
+}
+function showToast(msg, isErr){
+  toastEl.textContent=msg; toastEl.className="toast show"+(isErr?" err":"");
+  clearTimeout(showToast._t); showToast._t=setTimeout(function(){ toastEl.className="toast"; },3200);
+}
+
+/* ---------- Clock ---------- */
+function tickClock(){
+  var now=dhakaNow();
+  $("clock").textContent = now.time+":"+now.sec;
+  $("cdate").textContent = fmtDateLong(now.date);
+}
+setInterval(tickClock,1000); tickClock();
+setInterval(function(){ // refresh live durations every 30s; roll to the new day at midnight
+  if(viewDate!==dhakaNow().date){ render(); loadFromSheet(false); }
+  else renderBoardOnly();
+},30000);
+
+/* ---------- Stats ---------- */
+function renderStats(){
+  var now=dhakaNow(), isToday = viewDate===now.date, nowMin=toMin(now.time);
+  var c={active:0,brk:0,out:0,late:0,present:0};
+  EMPLOYEES.forEach(function(emp){
+    var e=entryFor(emp,viewDate); if(!e) return;
+    c.present++;
+    if(isLate(e)) c.late++;
+    var s=statusOf(e,isToday,nowMin);
+    if(s==="active")c.active++; else if(s==="break")c.brk++; else if(s==="out")c.out++;
+  });
+  var absent = EMPLOYEES.length - c.present;
+  function cell(n,l,color){ return '<div class="stat"><div class="n">'+n+'</div><div class="l"><span class="dot" style="background:'+color+'"></span>'+l+'</div></div>'; }
+  statsEl.innerHTML =
+    cell(c.present,"Present","var(--green)") +
+    cell(c.active,"Active now","var(--green)") +
+    cell(c.brk,"On break","var(--amber)") +
+    cell(c.out,"Checked out","var(--faint)") +
+    cell(c.late,"Late (after "+fmt12($("lateAfter").value||"10:00")+")","var(--amber)") +
+    cell(absent,"Not yet in","var(--red)");
+}
+
+/* ---------- Board ---------- */
+function cardHTML(emp){
+  var now=dhakaNow(), isToday=viewDate===now.date, nowMin=toMin(now.time);
+  var e=entryFor(emp,viewDate);
+  var st=statusOf(e,isToday,nowMin);
+  var pill, pillCls;
+  if(st==="active"){ pill=isLate(e)?"Active · Late":"Active"; pillCls=isLate(e)?"late":"active"; }
+  else if(st==="break"){ pill="On Break"; pillCls="break"; }
+  else if(st==="out"){ pill="Out"; pillCls="out"; }
+  else { pill="Not in yet"; pillCls="absent"; }
+
+  var gross = e? grossMinutes(e, isToday?nowMin:toMin(e.checkOut||e.checkIn)) : null;
+  if(e && !isToday && !e.checkOut) gross = null;
+  var brk = e? breakMinutes(e, isToday?nowMin:toMin(e.checkOut||"23:59")) : 0;
+  if(e && !isToday && !e.checkOut) brk = breakMinutes(e, null);
+  var net = (gross!=null)? gross-brk : null;
+
+  var times =
+    '<div class="times">'+
+      '<div class="tcell"><div class="tl">Active at</div><div class="tv">'+(e?fmt12(e.checkIn):"—")+'</div></div>'+
+      '<div class="tcell"><div class="tl">Break total</div><div class="tv">'+(e?fmtDur(brk):"—")+'</div></div>'+
+      '<div class="tcell"><div class="tl">'+(e&&e.checkOut?"Net worked":"Net so far")+'</div><div class="tv">'+(net!=null?fmtDur(net):"—")+'</div></div>'+
+    '</div>';
+
+  var brkList="";
+  if(e && e.breaks.length){
+    brkList='<ul class="breaklist">'+ e.breaks.map(function(b,i){
+      var d = (b.start&&b.end)? fmtDur(toMin(b.end)-toMin(b.start)) : "ongoing";
+      return '<li><span>Break '+(i+1)+'</span><span class="mono">'+fmt12(b.start)+' → '+fmt12(b.end)+'</span><span>'+d+'</span></li>';
+    }).join("") +'</ul>';
+  }
+
+  var defaultTime = isToday? now.time : "";
+  var actions="";
+  if(!e){
+    actions =
+      '<div class="actionrow">'+
+        '<div class="timein"><span>Active time — write your own</span><input type="time" id="t-'+emp+'" value="'+defaultTime+'"></div>'+
+        '<button class="nowbtn" type="button" data-now="'+emp+'">Now</button>'+
+        '<div class="seg" role="group" aria-label="Work mode for '+esc(emp)+'">'+
+          '<button type="button" data-mode="'+emp+'|Office" aria-pressed="'+(modes[emp]==="Office")+'">Office</button>'+
+          '<button type="button" data-mode="'+emp+'|Remote" aria-pressed="'+(modes[emp]==="Remote")+'">Remote</button>'+
+        '</div>'+
+        '<button class="btn go" type="button" data-act="checkin" data-emp="'+emp+'">● Active — Check In</button>'+
+      '</div>';
+  } else if(st==="active"){
+    actions =
+      '<div class="actionrow">'+
+        '<div class="timein"><span>Time — write your own</span><input type="time" id="t-'+emp+'" value="'+defaultTime+'"></div>'+
+        '<button class="nowbtn" type="button" data-now="'+emp+'">Now</button>'+
+        '<button class="btn brk" type="button" data-act="breakstart" data-emp="'+emp+'">☕ Break Start</button>'+
+        '<button class="btn outb" type="button" data-act="checkout" data-emp="'+emp+'">Check Out</button>'+
+      '</div>';
+  } else if(st==="break"){
+    actions =
+      '<div class="actionrow">'+
+        '<div class="timein"><span>Back-active time — write your own</span><input type="time" id="t-'+emp+'" value="'+defaultTime+'"></div>'+
+        '<button class="nowbtn" type="button" data-now="'+emp+'">Now</button>'+
+        '<button class="btn go" type="button" data-act="breakend" data-emp="'+emp+'">↩ Back to Active</button>'+
+        '<button class="btn outb" type="button" data-act="checkout" data-emp="'+emp+'">Check Out</button>'+
+      '</div>';
+  } else {
+    actions =
+      '<div class="actionrow">'+
+        '<button class="btn" type="button" data-act="edit" data-emp="'+emp+'">Edit entry</button>'+
+        '<span class="note-line" style="margin:0;align-self:center">Out at '+fmt12(e.checkOut)+' · Gross '+fmtDur(gross)+' · Break '+fmtDur(brk)+' · <strong>Net '+fmtDur(net)+'</strong></span>'+
+      '</div>';
+  }
+
+  return '<article class="card" data-card="'+emp+'">'+
+    '<div class="datebadge">Date: <span>'+fmtDateLong(viewDate)+'</span> <span class="db-d">('+viewDate+')</span></div>'+
+    '<div class="card-head"><div class="avatar" aria-hidden="true">'+esc(emp.charAt(0))+'</div>'+
+    '<div><div class="name">'+esc(emp)+'</div><div class="role">'+(e?esc(e.mode):"GrowthPoint BD · Team")+(e&&e.note?' · '+esc(e.note):"")+'</div></div>'+
+    '<span class="pill '+pillCls+'">'+pill+'</span></div>'+
+    times + brkList + actions +
+    '<div class="err" id="err-'+emp+'"></div>'+
+  '</article>';
+}
+function renderBoardOnly(){
+  // Preserve typed times while re-rendering live durations
+  var typed={};
+  EMPLOYEES.forEach(function(emp){ var inp=$("t-"+emp); if(inp) typed[emp]=inp.value; });
+  boardEl.innerHTML = EMPLOYEES.map(cardHTML).join("");
+  EMPLOYEES.forEach(function(emp){ var inp=$("t-"+emp); if(inp && typed[emp]) inp.value=typed[emp]; });
+  renderStats();
+}
+function cardError(emp,msg){
+  var el=$("err-"+emp); if(!el) return;
+  if(msg){ el.textContent=msg; el.classList.add("show"); } else { el.textContent=""; el.classList.remove("show"); }
+}
+
+boardEl.addEventListener("click",function(ev){
+  var nowBtn = ev.target.closest("[data-now]");
+  if(nowBtn){ var inp=$("t-"+nowBtn.getAttribute("data-now")); if(inp) inp.value=dhakaNow().time; return; }
+  var modeBtn = ev.target.closest("[data-mode]");
+  if(modeBtn){ var parts=modeBtn.getAttribute("data-mode").split("|"); modes[parts[0]]=parts[1]; renderBoardOnly(); return; }
+  var btn = ev.target.closest("[data-act]");
+  if(!btn) return;
+  var emp=btn.getAttribute("data-emp"), act=btn.getAttribute("data-act");
+  if(act==="edit"){ openEdit(entryFor(emp,viewDate)); return; }
+  var inp=$("t-"+emp); var t=inp?inp.value:"";
+  cardError(emp,null);
+  var verr=validateTime(viewDate,t);
+  if(verr){ cardError(emp,verr); return; }
+  var e=entryFor(emp,viewDate);
+  if(act==="checkin"){
+    if(e){ cardError(emp,"Already checked in for this date."); return; }
+    e={id:uid++, emp:emp, date:viewDate, checkIn:t, checkOut:null, mode:modes[emp], note:"", breaks:[]};
+    entries.push(e);
+    showToast(emp+" is active from "+fmt12(t)+(isLate(e)?" (late — after "+fmt12($("lateAfter").value)+")":""));
+    syncEntry(e,true);
+  }
+  if(act==="breakstart"){
+    if(!e) return;
+    if(toMin(t) < toMin(e.checkIn)){ cardError(emp,"Break can't start before the active time."); return; }
+    e.breaks.push({id:uid++, start:t, end:null});
+    showToast(emp+" — break started at "+fmt12(t));
+    syncEntry(e,true);
+  }
+  if(act==="breakend"){
+    if(!e) return; var ob=openBreak(e); if(!ob) return;
+    if(toMin(t) < toMin(ob.start)){ cardError(emp,"Back-active time can't be before break start."); return; }
+    ob.end=t;
+    showToast(emp+" is back active at "+fmt12(t)+" · Break was "+fmtDur(toMin(t)-toMin(ob.start)));
+    syncEntry(e,true);
+  }
+  if(act==="checkout"){
+    if(!e) return;
+    if(toMin(t) < toMin(e.checkIn)){ cardError(emp,"Out time can't be before the active time."); return; }
+    var ob2=openBreak(e);
+    if(ob2 && toMin(t) < toMin(ob2.start)){ cardError(emp,"Out time can't be before the break start."); return; }
+    if(ob2) ob2.end=t; // checking out closes an open break at the same time
+    e.checkOut=t;
+    var net=grossMinutes(e,toMin(t))-breakMinutes(e,toMin(t));
+    showToast(emp+" checked out at "+fmt12(t)+" · Net worked "+fmtDur(net));
+    syncEntry(e,true);
+  }
+  render();
+});
+
+/* ---------- Log ---------- */
+function renderLog(){
+  $("logHint").textContent = "Date: "+fmtDateLong(viewDate)+" ("+viewDate+") — every row below is for this date. Use Edit to fix any time, break, or mode.";
+  var rows = entries.filter(function(e){return e.date===viewDate;})
+    .sort(function(a,b){ return EMPLOYEES.indexOf(a.emp)-EMPLOYEES.indexOf(b.emp); });
+  if(!rows.length){
+    $("logWrap").innerHTML='<div class="empty"><strong>No entries for '+fmtDateLong(viewDate)+' yet</strong>Active, break and out times written on the Today Board will appear here and in the Google Sheet.</div>';
+    return;
+  }
+  var now=dhakaNow(), nowMin=toMin(now.time), isToday=viewDate===now.date;
+  var html='<table><thead><tr><th>Date</th><th>Employee</th><th>Mode</th><th>Active</th><th>Breaks</th><th>Out</th><th>Gross</th><th>Break</th><th>Net</th><th>Status</th><th></th></tr></thead><tbody>';
+  rows.forEach(function(e){
+    var endMin = e.checkOut? toMin(e.checkOut) : (isToday? nowMin : null);
+    var gross = endMin!=null? endMin-toMin(e.checkIn) : null;
+    var brk = breakMinutes(e, endMin);
+    var net = gross!=null? gross-brk : null;
+    var st = statusOf(e,isToday,nowMin);
+    var stTag = e.checkOut? '<span class="tag">Out</span>' : st==="break"? '<span class="tag lt">On break</span>' : '<span class="tag on">Active</span>';
+    var lateTag = isLate(e)? ' <span class="tag lt">Late</span>' : ' <span class="tag on">On time</span>';
+    var brkTxt = e.breaks.length? e.breaks.map(function(b){return fmt12(b.start)+"–"+fmt12(b.end);}).join("<br>") : "—";
+    html+='<tr>'+
+      '<td data-l="Date"><span class="logdate">'+esc(e.date)+'</span><br><span style="color:var(--muted);font-size:12px">'+fmtDateLong(e.date)+'</span></td>'+
+      '<td data-l="Employee"><strong>'+esc(e.emp)+'</strong>'+(e.note?'<br><span style="color:var(--muted);font-size:12px">'+esc(e.note)+'</span>':"")+'</td>'+
+      '<td data-l="Mode">'+esc(e.mode)+'</td>'+
+      '<td data-l="Active" class="mono">'+fmt12(e.checkIn)+'</td>'+
+      '<td data-l="Breaks" class="mono">'+brkTxt+'</td>'+
+      '<td data-l="Out" class="mono">'+fmt12(e.checkOut)+'</td>'+
+      '<td data-l="Gross" class="mono">'+fmtDur(gross)+'</td>'+
+      '<td data-l="Break" class="mono">'+fmtDur(brk)+'</td>'+
+      '<td data-l="Net" class="mono"><strong>'+fmtDur(net)+'</strong></td>'+
+      '<td data-l="Status">'+stTag+lateTag+'</td>'+
+      '<td data-l=""><div class="rowbtns"><button class="iconbtn" type="button" data-edit="'+e.id+'">Edit</button><button class="iconbtn" type="button" data-del="'+e.id+'">Delete</button></div></td>'+
+    '</tr>';
+  });
+  html+='</tbody></table>';
+  $("logWrap").innerHTML=html;
+}
+$("logWrap").addEventListener("click",function(ev){
+  var ed=ev.target.closest("[data-edit]"), del=ev.target.closest("[data-del]");
+  if(ed){ var e=findById(+ed.getAttribute("data-edit")); if(e) openEdit(e); }
+  if(del){
+    var id=+del.getAttribute("data-del");
+    entries=entries.filter(function(x){return x.id!==id;});
+    showToast("Entry deleted"); render();
+  }
+});
+function findById(id){ for(var i=0;i<entries.length;i++) if(entries[i].id===id) return entries[i]; return null; }
+
+/* ---------- Summary ---------- */
+function renderSummary(){
+  var ym = viewDate.slice(0,7);
+  var d=new Date(viewDate+"T12:00:00");
+  $("sumTitle").textContent = "Summary — "+new Intl.DateTimeFormat("en-GB",{month:"long",year:"numeric"}).format(d);
+  var rows = EMPLOYEES.map(function(emp){
+    var list = entries.filter(function(e){ return e.emp===emp && e.date.slice(0,7)===ym; });
+    var days=list.length, gross=0, brk=0, late=0, office=0, remote=0;
+    list.forEach(function(e){
+      var endMin = e.checkOut? toMin(e.checkOut) : null;
+      if(endMin!=null){ gross += endMin-toMin(e.checkIn); brk += breakMinutes(e,endMin); }
+      if(isLate(e)) late++;
+      if(e.mode==="Office") office++; else remote++;
+    });
+    return {emp:emp,days:days,gross:gross,brk:brk,net:gross-brk,late:late,office:office,remote:remote};
+  });
+  var any = rows.some(function(r){return r.days>0;});
+  if(!any){
+    $("sumWrap").innerHTML='<div class="empty"><strong>Nothing recorded this month yet</strong>Once the team starts writing their active and out times, monthly totals build up here.</div>';
+    return;
+  }
+  var html='<table><thead><tr><th>Employee</th><th>Days present</th><th>Gross</th><th>Break</th><th>Net worked</th><th>Late days</th><th>Office / Remote</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    html+='<tr><td data-l="Employee"><strong>'+esc(r.emp)+'</strong></td>'+
+      '<td data-l="Days present">'+r.days+'</td>'+
+      '<td data-l="Gross" class="mono">'+fmtDur(r.gross)+'</td>'+
+      '<td data-l="Break" class="mono">'+fmtDur(r.brk)+'</td>'+
+      '<td data-l="Net worked" class="mono"><strong>'+fmtDur(r.net)+'</strong></td>'+
+      '<td data-l="Late days">'+r.late+'</td>'+
+      '<td data-l="Office / Remote">'+r.office+' / '+r.remote+'</td></tr>';
+  });
+  html+='</tbody></table>';
+  $("sumWrap").innerHTML=html;
+}
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll(".tabs button").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll(".tabs button").forEach(function(x){x.setAttribute("aria-selected","false");});
+    b.setAttribute("aria-selected","true");
+    ["board","log","summary"].forEach(function(t){ $("tab-"+t).classList.toggle("hidden", t!==b.getAttribute("data-tab")); });
+    render();
+  });
+});
+
+/* ---------- Manual entry ---------- */
+var mEmp=$("mEmp");
+mEmp.innerHTML = EMPLOYEES.map(function(e){return '<option>'+e+'</option>';}).join("");
+$("manualBtn").addEventListener("click",function(){
+  $("manualPanel").classList.toggle("hidden");
+  $("mDate").value=viewDate;
+  document.querySelector('[data-tab="log"]').click();
+  $("manualPanel").classList.remove("hidden");
+});
+$("manualCancel").addEventListener("click",function(){ $("manualPanel").classList.add("hidden"); });
+$("manualForm").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var errEl=$("mErr"); errEl.style.display="none";
+  function fail(m){ errEl.textContent=m; errEl.style.display="block"; }
+  var emp=$("mEmp").value, date=$("mDate").value, tin=$("mIn").value, tout=$("mOut").value||null;
+  var bs=$("mBrkS").value||null, be=$("mBrkE").value||null;
+  if(entryFor(emp,date)) return fail(emp+" already has an entry on this date. Use Edit on that entry instead.");
+  var v=validateTime(date,tin); if(v) return fail(v);
+  if(tout){ v=validateTime(date,tout); if(v) return fail(v); if(toMin(tout)<toMin(tin)) return fail("Out time can't be before active time."); }
+  if(bs && !be && !tout) return fail("Write the back-active time too, or leave break blank.");
+  if(bs && be && toMin(be)<toMin(bs)) return fail("Back-active time can't be before break start.");
+  if(bs && toMin(bs)<toMin(tin)) return fail("Break can't start before active time.");
+  var e={id:uid++, emp:emp, date:date, checkIn:tin, checkOut:tout, mode:$("mMode").value, note:$("mNote").value.trim(), breaks:[]};
+  if(bs) e.breaks.push({id:uid++, start:bs, end:be||tout});
+  entries.push(e);
+  $("manualPanel").classList.add("hidden");
+  this.reset(); $("mDate").value=viewDate;
+  showToast("Entry saved for "+emp+" · "+fmtDateLong(date));
+  syncEntry(e,true);
+  render();
+});
+
+/* ---------- Edit modal ---------- */
+var editing=null;
+function openEdit(e){
+  if(!e) return; editing=e;
+  $("editTitle").textContent="Edit — "+e.emp+" · "+fmtDateLong(e.date);
+  $("eMode").value=e.mode; $("eIn").value=e.checkIn; $("eOut").value=e.checkOut||""; $("eNote").value=e.note||"";
+  $("eErr").style.display="none";
+  renderEditBreaks();
+  $("overlay").classList.add("open");
+}
+function renderEditBreaks(){
+  var wrap=$("eBreaks");
+  if(!editing.breaks.length){ wrap.innerHTML='<p style="color:var(--muted);font-size:13px;margin:0 0 8px">No breaks recorded.</p>'; return; }
+  wrap.innerHTML = editing.breaks.map(function(b){
+    return '<div class="breakedit" data-bid="'+b.id+'">'+
+      '<label>Break start<input type="time" class="bs" value="'+(b.start||"")+'"></label>'+
+      '<label>Back active<input type="time" class="be" value="'+(b.end||"")+'"></label>'+
+      '<button class="iconbtn" type="button" data-delbrk="'+b.id+'">Remove</button></div>';
+  }).join("");
+}
+$("eBreaks").addEventListener("click",function(ev){
+  var d=ev.target.closest("[data-delbrk]"); if(!d||!editing) return;
+  editing.breaks=editing.breaks.filter(function(b){return b.id!==+d.getAttribute("data-delbrk");});
+  renderEditBreaks();
+});
+$("eAddBreak").addEventListener("click",function(){
+  if(!editing) return;
+  editing.breaks.push({id:uid++, start:"", end:""});
+  renderEditBreaks();
+});
+function collectEditBreaks(){
+  var out=[];
+  document.querySelectorAll("#eBreaks .breakedit").forEach(function(row){
+    var s=row.querySelector(".bs").value, en=row.querySelector(".be").value;
+    if(s||en) out.push({id:+row.getAttribute("data-bid"), start:s, end:en});
+  });
+  return out;
+}
+$("editForm").addEventListener("submit",function(ev){
+  ev.preventDefault(); if(!editing) return;
+  var errEl=$("eErr"); errEl.style.display="none";
+  function fail(m){ errEl.textContent=m; errEl.style.display="block"; }
+  var tin=$("eIn").value, tout=$("eOut").value||null;
+  var v=validateTime(editing.date,tin); if(v) return fail(v);
+  if(tout){ v=validateTime(editing.date,tout); if(v) return fail(v); if(toMin(tout)<toMin(tin)) return fail("Out time can't be before active time."); }
+  var brks=collectEditBreaks();
+  for(var i=0;i<brks.length;i++){
+    var b=brks[i];
+    if(!b.start||!b.end) return fail("Each break needs both a start and a back-active time.");
+    if(toMin(b.end)<toMin(b.start)) return fail("Back-active time can't be before break start.");
+    if(toMin(b.start)<toMin(tin)) return fail("Break can't start before active time.");
+    if(tout && toMin(b.end)>toMin(tout)) return fail("Break can't end after the out time.");
+  }
+  editing.checkIn=tin; editing.checkOut=tout; editing.mode=$("eMode").value; editing.note=$("eNote").value.trim(); editing.breaks=brks;
+  var savedEntry=editing;
+  $("overlay").classList.remove("open"); editing=null;
+  showToast("Entry updated");
+  syncEntry(savedEntry,true);
+  render();
+});
+$("editCancel").addEventListener("click",function(){ $("overlay").classList.remove("open"); editing=null; });
+$("editDelete").addEventListener("click",function(){
+  if(!editing) return;
+  entries=entries.filter(function(x){return x.id!==editing.id;});
+  $("overlay").classList.remove("open"); editing=null;
+  showToast("Entry deleted"); render();
+});
+$("overlay").addEventListener("click",function(ev){ if(ev.target===this){ this.classList.remove("open"); editing=null; } });
+
+/* ---------- CSV export ---------- */
+$("csvBtn").addEventListener("click",function(){
+  if(!entries.length){ showToast("No entries to export yet", true); return; }
+  var head=["Date","Employee","Check-In (Active)","Break Start","Break End (Back Active)","Check-Out (Out)","Mode","Status","Total Hours","Total Break Hours","Net Working Hours","Note"];
+  function dec(mins){ return mins==null?"":(mins/60).toFixed(2); }
+  var lines=[head.join(",")];
+  var sorted=entries.slice().sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:EMPLOYEES.indexOf(a.emp)-EMPLOYEES.indexOf(b.emp); });
+  sorted.forEach(function(e){
+    var endMin=e.checkOut?toMin(e.checkOut):null;
+    var gross=endMin!=null?endMin-toMin(e.checkIn):null;
+    var brk=breakMinutes(e,endMin);
+    var net=gross!=null?gross-brk:null;
+    var status=e.checkOut?"Out":(openBreak(e)?"On Break":"Active");
+    var timing=isLate(e)?"Late":"On time";
+    var brkS=e.breaks.map(function(b){return b.start||"";}).join(" | ");
+    var brkE=e.breaks.map(function(b){return b.end||"";}).join(" | ");
+    function q(s){ s=String(s==null?"":s); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+    lines.push([e.date,e.emp,e.checkIn,brkS,brkE,e.checkOut||"",e.mode,status+" · "+timing,dec(gross),dec(brk),dec(net),e.note||""].map(q).join(","));
+  });
+  var blob=new Blob([lines.join("\n")],{type:"text/csv"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="growthpoint-bd-attendance.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  showToast("CSV downloaded — ready to import into the Google Sheet");
+});
+
+/* ---------- Render ---------- */
+function render(){
+  var today=dhakaNow().date;
+  if(viewDate!==today){ viewDate=today; }
+  updateDateBanner();
+  renderBoardOnly(); renderLog(); renderSummary();
+}
+render();
+loadFromSheet(false);
+})();
+</script>
+</body>
+</html>
