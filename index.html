@@ -426,7 +426,7 @@ function syncEntry(e, quiet){
     return r.text().then(function(t){
       var ok = r.ok;
       try{ var j=JSON.parse(t); if(j && (j.ok===false || j.success===false || j.error)) ok=false; }catch(_){}
-      if(ok){ setSync("ok","Connected to Google Sheet","Saved "+e.emp+" · "+fmtDateLong(e.date)); if(!quiet) showToast("Saved to Google Sheet — "+e.emp); }
+      if(ok){ e.synced=true; saveLocal(); setSync("ok","Connected to Google Sheet","Saved "+e.emp+" · "+fmtDateLong(e.date)); if(!quiet) showToast("Saved to Google Sheet — "+e.emp); }
       else { setSync("err","Sheet save failed","Kept on this device — tap Refresh to retry sync"); if(!quiet) showToast("Could not save to Sheet — kept on this device", true); }
     });
   }).catch(function(){
@@ -533,21 +533,35 @@ function loadFromSheet(manual){
       if(data==null) throw new Error("bad response");
       var rows=extractRows(data);
       var loaded=0;
+      var sheetKeys={};
+      var ym=viewDate.slice(0,7);
       rows.forEach(function(row){
         var list = Array.isArray(row) ? wideRowToEntries(row) : [rowToEntry(row)];
         list.forEach(function(e){
           if(!e) return;
+          e.synced=true;
+          sheetKeys[e.emp+"|"+e.date]=true;
           var existing=entryFor(e.emp, e.date);
           if(existing){
             existing.checkIn=e.checkIn; existing.checkOut=e.checkOut;
             if(e.breaks.length) existing.breaks=e.breaks;
             if(e.breakDur) existing.breakDur=e.breakDur;
+            existing.synced=true;
           } else { entries.push(e); }
           loaded++;
         });
       });
-      setSync("ok","Connected to Google Sheet","Loaded "+loaded+" record"+(loaded===1?"":"s")+" for "+viewDate.slice(0,7)+" · "+new Date().toLocaleTimeString("en-GB"));
+      // Reconcile: drop entries the Sheet no longer has (e.g. cleared at the
+      // source), but keep unsynced ones so a failed save is never lost.
+      entries=entries.filter(function(x){
+        if(x.date.slice(0,7)!==ym) return true;
+        if(sheetKeys[x.emp+"|"+x.date]) return true;
+        return !x.synced;
+      });
+      setSync("ok","Connected to Google Sheet","Loaded "+loaded+" record"+(loaded===1?"":"s")+" for "+ym+" · "+new Date().toLocaleTimeString("en-GB"));
       render();
+      // Retry anything that never reached the Sheet.
+      entries.forEach(function(x){ if(!x.synced) syncEntry(x,true); });
       if(manual) showToast(loaded? ("Loaded "+loaded+" records from the Sheet") : "Sheet has no records for this month yet");
       return loaded;
     })
